@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc Nghiệm Công Thức Pha Chế (Chấm Điểm Tức Thì)</title>
+<style>
+body {
+    font-family: system-ui, sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+    color: #2c3e50;
+}
+#quiz-container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+}
+.question {
+    border-bottom: 2px solid #eee;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+}
+.question:last-child {
+    border-bottom: none;
+}
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.options label {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.options label:hover {
+    background: #f1f1f1;
+}
+/* Xóa kiểu .checked cũ, vì giờ đúng/sai sẽ hiện ngay */
+.options input[type="radio"] {
+    margin-right: 10px;
+}
+.options pre {
+    white-space: pre-wrap;
+    margin: 0;
+    display: inline;
+}
+.correct {
+    background-color: #dff0d8 !important;
+    border-color: #b2dba1 !important;
+    font-weight: bold;
+}
+.incorrect {
+    background-color: #f2dede !important;
+    border-color: #ebcccc !important;
+}
+.button-container {
+    text-align: center;
+    margin: 20px 0;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+button {
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background: #3498db;
+    transition: 0.3s;
+}
+button:hover {
+    background: #2980b9;
+}
+#reset {
+    background: #e74c3c;
+}
+#reset:hover {
+    background: #c0392b;
+}
+#results {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.3rem;
+    background: #eaf5fb;
+    padding: 10px;
+    border-radius: 8px;
+    display: none;
+    margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>📝 Trắc Nghiệm Công Thức Pha Chế</h1>
+<div id="results"></div>
+<div id="quiz-container"></div>
+
+<div class="button-container">
+    <button id="reset">Làm Lại Từ Đầu</button>
+</div>
+
+<script>
+// (Dữ liệu quizData giữ nguyên... )
+const quizData = [
+    {
+        question: "1. Caffe Đá 17k",
+                options: [
+                    "M~ Đ` (bth)\nM~ Đ`( -ngọt)\n M~R~(+ ngọt)\n(30ml) cf\nĐ.bọt + đá + rướicf",
+                    "cf bột vào Fil nhỏ để lên cốc + (40ml) n.sôi\nĐể cốc + Fil cf lên dĩa nhỏ với Đ`",
+                    "(30ml) sữa đặc + 1M~cf Đ` vào ly +(30ml)cf vào đ.tan bth\n ( nếu yc ít cf thì +(20ml)cf\nĐá viên + rưới cf",
+                    "Như cf nóg nhg + 20ml sữa dưới đáy ly ( nếu yc sữa thì +30ml sữa đặc)\nKhách yc cf sữa nóng pha sẵn thì khỏi để fil , chế cf pha sẵn+ 40ml n. sôi khuấy"
+                ],
+                correct: 0
+            },
+            {
+                question: "2. Caffe nóng 15k",
+                options: [
+                    "Y cf đá nhưng sữa + n.sôi vào cho nóng chín",
+                    "cf bột vào Fil nhỏ để lên cốc + (40ml) n.sôi\nĐể cốc + Fil cf lên dĩa nhỏ với Đ`",
+                    "Y 5 nhưng k đá",
+                    "Y cf sữa đá nhưng để sữa xong + 20ml cốt dừa vào + 15ml cốt dừa lên mặt"
+                ],
+                correct: 1
+            },
+            {
+                question: "3. Caffe sữa đá 19k",
+                options: [
+                    "(30ml) sữa đặc + 1M~cf Đ` vào ly +(30ml)cf vào đ.tan bth\n ( nếu yc ít cf thì +(20ml)cf\nĐá viên + rưới cf",
+                    "M~ Đ` (bth)\nM~ Đ`( -ngọt)\n M~R~(+ ngọt)\n(30ml) cf\nĐ.bọt + đá + rướicf",
+                    "Như cf nóg nhg + 20ml sữa dưới đáy ly ( nếu yc sữa thì +30ml sữa đặc)\nKhách yc cf sữa nóng pha sẵn thì khỏi để fil , chế cf pha sẵn+ 40ml n. sôi khuấy",
+                    "Y cf đá nhưng sữa + n.sôi vào cho nóng chín"
+                ],
+                correct: 0
+            },
+            {
+                question: "4. caffe sữa nóng 17k",
+                options: [
+                    "cf bột vào Fil nhỏ để lên cốc + (40ml) n.sôi\nĐể cốc + Fil cf lên dĩa nhỏ với Đ`",
+                    "Như cf nóg nhg + 20ml sữa dưới đáy ly ( nếu yc sữa thì +30ml sữa đặc)\nKhách yc cf sữa nóng pha sẵn thì khỏi để fil , chế cf pha sẵn+ 40ml n. sôi khuấy",
+                    "Y 5 nhưng k đá",
+                    "Y cf đá nhưng sữa + n.sôi vào cho nóng chín"
+                ],
+                correct: 1
+            },
+            {
+                question: "5. Bạc Sỉu Đá 22k",
+                options: [
+                    "Y cf sữa đá nhưng để sữa xong + 20ml cốt dừa vào + 15ml cốt dừa lên mặt",
+                    "2 M~ cf Đ`\n1 gói lipton + Chế 90ml n.sôi",
+                    "Y cf đá nhưng sữa + n.sôi vào cho nóng chín",
+                    "Y 5 nhưng k đá"
+                ],
+                correct: 2
+            },
+            {
+                question: "6. Bạc Sỉu Nóng 20k",
+                options: [
+                    "Y 5 nhưng k đá",
+                    "M~ Đ` (bth)\nM~ Đ`( -ngọt)\n M~R~(+ ngọt)\n(30ml) cf\nĐ.bọt + đá + rướicf",
+                    "Như cf nóg nhg + 20ml sữa dưới đáy ly ( nếu yc sữa thì +30ml sữa đặc)\nKhách yc cf sữa nóng pha sẵn thì khỏi để fil , chế cf pha sẵn+ 40ml n. sôi khuấy",
+                    "Y cf đá nhưng sữa + n.sôi vào cho nóng chín"
+                ],
+                correct: 0
+            },
+            {
+                question: "7. caffe Sữa dừa 24k",
+                options: [
+                    "2 M~ cf Đ`\n1 gói lipton + Chế 90ml n.sôi",
+                    "Y cf sữa đá nhưng để sữa xong + 20ml cốt dừa vào + 15ml cốt dừa lên mặt",
+                    "*Trà trái cây ( tắc)\n1 gói lipton cùng với 90ml nước sôi\n+ siro lựu , dưa hấu , dưa lưới, bưởi ( mỗi loại 1 muỗng cf)\nCắt mấy lát tắc bỏ dô lắc lên với đá\n+ tắc xí mụi lên mặt\n* Chanh , cam , me tương tự trà tắc nhưng thay trái cây chính dô ( chanh , cam , cốt me)",
+                    "Cũng Y 10\nNhưng trái cây gì thì thay trái cây chín dô ( thay dâu , mãng cầu ..v...)"
+                ],
+                correct: 1
+            },
+            {
+                question: "9. Lipton Đá 15k",
+                options: [
+                    "2 M~ cf Đ`\n1 gói lipton + Chế 90ml n.sôi",
+                    "Me sên thêm đường + nước sôi  quậy lên , thêm 3 muỗng cf đậu phộng lên trên",
+                    "D- 5 bông Atiso lên mặt",
+                    "Nước cốt Y tự trà trái cây  ( lipton đá với các siro bưởi , dưa lưới , dưa hấu...) decor trái cây thập cẩm cắt hạt lựu lắc với nước đường"
+                ],
+                correct: 0
+            },
+            {
+                question: "10. Trà trái cây 18k",
+                options: [
+                    "Cũng Y 10\nNhưng trái cây gì thì thay trái cây chín dô ( thay dâu , mãng cầu ..v...)",
+                    "Trà lipton + nước atiso + mứt atiso + dô đá đầy li , decor 5 bông Atiso lên mặt",
+                    "*Trà trái cây ( tắc)\n1 gói lipton cùng với 90ml nước sôi\n+ siro lựu , dưa hấu , dưa lưới, bưởi ( mỗi loại 1 muỗng cf)\nCắt mấy lát tắc bỏ dô lắc lên với đá\n+ tắc xí mụi lên mặt\n* Chanh , cam , me tương tự trà tắc nhưng thay trái cây chính dô ( chanh , cam , cốt me)",
+                    "2 M~ cf Đ`\n1 gói lipton + Chế 90ml n.sôi"
+                ],
+                correct: 2
+            },
+            {
+                question: "11. Trà trái cây 25k",
+                options: [
+                    "Cũng Y 10\nNhưng trái cây gì thì thay trái cây chín dô ( thay dâu , mãng cầu ..v...)",
+                    "Nước cốt Y tự trà trái cây  ( lipton đá với các siro bưởi , dưa lưới , dưa hấu...) decor trái cây thập cẩm cắt hạt lựu lắc với nước đường",
+                    "Me sên thêm đường + nước sôi  quậy lên , thêm 3 muỗng cf đậu phộng lên trên",
+                    "3 muỗng cf bột ca cao\n4 muỗng cf đường\n50ml nước sôi\nQuậy hoặc lắc đều\nThêm đá"
+                ],
+                correct: 0
+            },
+            {
+                question: "12. Trà trái cây nhiệt đới 28k",
+                options: [
+                    "*Trà trái cây ( tắc)\n1 gói lipton cùng với 90ml nước sôi\n+ siro lựu , dưa hấu , dưa lưới, bưởi ( mỗi loại 1 muỗng cf)\nCắt mấy lát tắc bỏ dô lắc lên với đá\n+ tắc xí mụi lên mặt\n* Chanh , cam , me tương tự trà tắc nhưng thay trái cây chính dô ( chanh , cam , cốt me)",
+                    "Nước cốt Y tự trà trái cây  ( lipton đá với các siro bưởi , dưa lưới , dưa hấu...) decor trái cây thập cẩm cắt hạt lựu lắc với nước đường",
+                    "Trà lipton + nước atiso + mứt atiso + dô đá đầy li , decor 5 bông Atiso lên mặt",
+                    "Me sên thêm đường + nước sôi  quậy lên , thêm 3 muỗng cf đậu phộng lên trên"
+                ],
+                correct: 1
+            },
+            {
+                question: "13. Trà hoa Atiso 29k",
+                options: [
+                    "Trà lipton + nước atiso + mứt atiso + dô đá đầy li , decor 5 bông Atiso lên mặt",
+                    "3 muỗng cf bột ca cao\n4 muỗng cf đường\n50ml nước sôi\nQuậy hoặc lắc đều\nThêm đá",
+                    "2 M~ cf Đ`\n1 gói lipton + Chế 90ml n.sôi",
+                    "Cũng Y 10\nNhưng trái cây gì thì thay trái cây chín dô ( thay dâu , mãng cầu ..v...)"
+                ],
+                correct: 0
+            },
+            {
+                question: "14. Đá me 15k",
+                options: [
+                    "3 muỗng cf bột ca cao, 40ml nước sôi\n40ml sữa đặc\n50ml sữa tươi\nQuậy hoặc thêm 1/2 ly đá lắc đều\nThêm đầy ly đá\nCó thể decor 1 lớp mỏng sữa tươi lên trên mặt và 1 rắc 1 ít bột ca cao lên trên sữa",
+                    "Me sên thêm đường + nước sôi  quậy lên , thêm 3 muỗng cf đậu phộng lên trên",
+                    "3 muỗng cf bột ca cao\n4 muỗng cf đường\n50ml nước sôi\nQuậy hoặc lắc đều\nThêm đá",
+                    "Y chang 17 nhưng để 1 lớp kem muối trên mặt"
+                ],
+                correct: 1
+            },
+            {
+                question: "15. Cacao đá 20k",
+                options: [
+                    "3 muỗng cf bột ca cao\n4 muỗng cf đường\n50ml nước sôi\nQuậy hoặc lắc đều\nThêm đá",
+                    "Làm giống ca cao sữa đá 17 pha thêm 20ml siro bạc hà",
+                    "Đổ 30ml sữa đặc + 60ml sữa tươi , 20ml rich lùn , quậy đều lên\nThêm đá gần đầy ly\nPha 2 muỗng ca cao + 20ml sữa đặc + 10ml rich lùn đánh lên để lên mặt ( có thể rắc chút bột ca cao lên decor)",
+                    "3 muỗng cf bột ca cao, 40ml nước sôi\n40ml sữa đặc\n50ml sữa tươi\nQuậy hoặc thêm 1/2 ly đá lắc đều\nThêm đầy ly đá\nCó thể decor 1 lớp mỏng sữa tươi lên trên mặt và 1 rắc 1 ít bột ca cao lên trên sữa"
+                ],
+                correct: 0
+            },
+            {
+                question: "16. Cacao sữa đá 22k",
+                options: [
+                    "3 muỗng cf bột ca cao, 40ml nước sôi\n40ml sữa đặc\n50ml sữa tươi\nQuậy hoặc thêm 1/2 ly đá lắc đều\nThêm đầy ly đá\nCó thể decor 1 lớp mỏng sữa tươi lên trên mặt và 1 rắc 1 ít bột ca cao lên trên sữa",
+                    "Y chang 17 nhưng để 1 lớp kem muối trên mặt",
+                    "Làm giống ca cao sữa đá 17 pha thêm 20ml siro bạc hà",
+                    "Me sên thêm đường + nước sôi  quậy lên , thêm 3 muỗng cf đậu phộng lên trên"
+                ],
+                correct: 0
+            },
+            {
+                question: "17. Cacao sữa kem muối 25k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐánh đều lên\nBỏ đá gần đầy ly\nCắt sương sáo để lên mặt\nRưới 30ml cà phê lên sương sáo",
+                    "Đổ 30ml sữa đặc + 60ml sữa tươi , 20ml rich lùn , quậy đều lên\nThêm đá gần đầy ly\nPha 2 muỗng ca cao + 20ml sữa đặc + 10ml rich lùn đánh lên để lên mặt ( có thể rắc chút bột ca cao lên decor)",
+                    "Y chang 17 nhưng để 1 lớp kem muối trên mặt",
+                    "Làm giống ca cao sữa đá 17 pha thêm 20ml siro bạc hà"
+                ],
+                correct: 2
+            },
+            {
+                question: "18. Cacao bạc hà 28k",
+                options: [
+                    "Làm giống ca cao sữa đá 17 pha thêm 20ml siro bạc hà",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\nLấy nửa gói cf sữa gói đánh cho dẻo sẵn để lên mặt",
+                    "3 muỗng cf bột ca cao, 40ml nước sôi\n40ml sữa đặc\n50ml sữa tươi\nQuậy hoặc thêm 1/2 ly đá lắc đều\nThêm đầy ly đá\nCó thể decor 1 lớp mỏng sữa tươi lên trên mặt và 1 rắc 1 ít bột ca cao lên trên sữa",
+                    "Đổ 30ml sữa đặc + 60ml sữa tươi , 20ml rich lùn , quậy đều lên\nThêm đá gần đầy ly\nPha 2 muỗng ca cao + 20ml sữa đặc + 10ml rich lùn đánh lên để lên mặt ( có thể rắc chút bột ca cao lên decor)"
+                ],
+                correct: 0
+            },
+            {
+                question: "19. Cacao latte 22k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\n4-5 miếng thốt nốt để lên mặt\nRưới siro đường đen lên",
+                    "Đổ 30ml sữa đặc + 60ml sữa tươi , 20ml rich lùn , quậy đều lên\nThêm đá gần đầy ly\nPha 2 muỗng ca cao + 20ml sữa đặc + 10ml rich lùn đánh lên để lên mặt ( có thể rắc chút bột ca cao lên decor)",
+                    "Y chang 17 nhưng để 1 lớp kem muối trên mặt",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐánh đều lên\nBỏ đá gần đầy ly\nCắt sương sáo để lên mặt\nRưới 30ml cà phê lên sương sáo"
+                ],
+                correct: 1
+            },
+            {
+                question: "20. Sữa tươi caffe sương sáo 25k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\nLấy nửa gói cf sữa gói đánh cho dẻo sẵn để lên mặt",
+                    "30ml sữa đặc\nNửa li sữa tươi\nQuậy lên\nBỏ gần đầy ly đá\nĐể trân châu đường đen lên ( nhỏ & lớn)\nRưới 20ml siro đường đen lên",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐánh đều lên\nBỏ đá gần đầy ly\nCắt sương sáo để lên mặt\nRưới 30ml cà phê lên sương sáo",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\n4-5 miếng thốt nốt để lên mặt\nRưới siro đường đen lên"
+                ],
+                correct: 2
+            },
+            {
+                question: "21. Sữa tươi caffe dẻo 26k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\nLấy nửa gói cf sữa gói đánh cho dẻo sẵn để lên mặt",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐánh đều lên\nBỏ đá gần đầy ly\nCắt sương sáo để lên mặt\nRưới 30ml cà phê lên sương sáo",
+                    "30ml sữa đặc\nTrái cây cắt miếng nhỏ ( dâu , xoài , dưa hấu , táo ...) bỏ vào ly\n2 muỗng cf đường vào\nDầm sơ lên trái cây và sữa cho hoà quyện\nĐổ 100ml sữa tươi vào thêm đá vào gần đầy ly\nRưới chút siro dâu hoặc dưa lưới lên\nTrang trí vài sợi dừa sên lên mặt\nThêm vài hạt đậu phộng",
+                    "30ml sữa đặc\nNửa li sữa tươi\nQuậy lên\nBỏ gần đầy ly đá\nĐể trân châu đường đen lên ( nhỏ & lớn)\nRưới 20ml siro đường đen lên"
+                ],
+                correct: 0
+            },
+            {
+                question: "22. Sữa tươi thốt nốt ghim 22k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\n4-5 miếng thốt nốt để lên mặt\nRưới siro đường đen lên",
+                    "30ml sữa đặc\nNửa ly sữa tươi\n20ml rich lùn\nĐánh lên\nĐổ hỗn hợp ( match + sữa đặc + rich) lên trên\nCó thể rắc chút bột matcha lên mặt",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\nLấy nửa gói cf sữa gói đánh cho dẻo sẵn để lên mặt",
+                    "30ml sữa đặc\nNửa li sữa tươi\nQuậy lên\nBỏ gần đầy ly đá\nĐể trân châu đường đen lên ( nhỏ & lớn)\nRưới 20ml siro đường đen lên"
+                ],
+                correct: 0
+            },
+            {
+                question: "23. Sữa tươi trân châu đường đen 20k",
+                options: [
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐánh đều lên\nBỏ đá gần đầy ly\nCắt sương sáo để lên mặt\nRưới 30ml cà phê lên sương sáo",
+                    "30ml sữa đặc\nNửa li sữa tươi\nQuậy lên\nBỏ gần đầy ly đá\nĐể trân châu đường đen lên ( nhỏ & lớn)\nRưới 20ml siro đường đen lên",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\n4-5 miếng thốt nốt để lên mặt\nRưới siro đường đen lên",
+                    "30ml sữa đặc\nTrái cây cắt miếng nhỏ ( dâu , xoài , dưa hấu , táo ...) bỏ vào ly\n2 muỗng cf đường vào\nDầm sơ lên trái cây và sữa cho hoà quyện\nĐổ 100ml sữa tươi vào thêm đá vào gần đầy ly\nRưới chút siro dâu hoặc dưa lưới lên\nTrang trí vài sợi dừa sên lên mặt\nThêm vài hạt đậu phộng"
+                ],
+                correct: 1
+            },
+            {
+                question: "24. Sữa tươi trái cây dầm 22k",
+                options: [
+                    "30ml sữa đặc\nTrái cây cắt miếng nhỏ ( dâu , xoài , dưa hấu , táo ...) bỏ vào ly\n2 muỗng cf đường vào\nDầm sơ lên trái cây và sữa cho hoà quyện\nĐổ 100ml sữa tươi vào thêm đá vào gần đầy ly\nRưới chút siro dâu hoặc dưa lưới lên\nTrang trí vài sợi dừa sên lên mặt\nThêm vài hạt đậu phộng",
+                    "30ml sữa đặc\nNửa li sữa tươi\nQuậy lên\nBỏ gần đầy ly đá\nĐể trân châu đường đen lên ( nhỏ & lớn)\nRưới 20ml siro đường đen lên",
+                    "Y chang 211 nhưng mix thêm 30ml cốt dừa chung với sữa đặc",
+                    "30ml sữa đặc\nNửa ly sữa tươi\nĐá gần đầy ly\nLấy nửa gói cf sữa gói đánh cho dẻo sẵn để lên mặt"
+                ],
+                correct: 0
+            },
+            {
+                question: "221. Matcha latte 28k",
+                options: [
+                    "Y chang 211 nhưng mix thêm 30ml cốt dừa chung với sữa đặc",
+                    "30ml sữa đặc\nNửa ly sữa tươi\n20ml rich lùn\nĐánh lên\nĐổ hỗn hợp ( match + sữa đặc + rich) lên trên\nCó thể rắc chút bột matcha lên mặt",
+                    "Y chang 211 nhưng làm ít hơn rồi đem xoay nhiễn như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay nhiễng như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay vào\nY chang 211 nhưng mix thêm 30ml siro bạc hà\nĐể lên trên 1 lớp machiato ( kem sữa + cf đánh lên)",
+                    "30ml sữa đặc\nTrái cây cắt miếng nhỏ ( dâu , xoài , dưa hấu , táo ...) bỏ vào ly\n2 muỗng cf đường vào\nDầm sơ lên trái cây và sữa cho hoà quyện\nĐổ 100ml sữa tươi vào thêm đá vào gần đầy ly\nRưới chút siro dâu hoặc dưa lưới lên\nTrang trí vài sợi dừa sên lên mặt\nThêm vài hạt đậu phộng"
+                ],
+                correct: 1
+            },
+            {
+                question: "222. Matcha sữa dừa 32k",
+                options: [
+                    "Ép trái cây loại nào thì thêm 20ml siro của loại đó\nNên lấy cây muỗng riêng nếm thữ hả đem ra cho khách\nDecor sao cho đẹp",
+                    "30ml sữa đặc\nNửa ly sữa tươi\n20ml rich lùn\nĐánh lên\nĐổ hỗn hợp ( match + sữa đặc + rich) lên trên\nCó thể rắc chút bột matcha lên mặt",
+                    "Y chang 211 nhưng mix thêm 30ml cốt dừa chung với sữa đặc",
+                    "Y chang 211 nhưng làm ít hơn rồi đem xoay nhiễn như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay nhiễng như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay vào\nY chang 211 nhưng mix thêm 30ml siro bạc hà\nĐể lên trên 1 lớp machiato ( kem sữa + cf đánh lên)"
+                ],
+                correct: 2
+            },
+            {
+                question: "223. Matcha cold whisk 30k",
+                options: [
+                    "Y chang 211 nhưng làm ít hơn rồi đem xoay nhiễn như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay nhiễng như sinh tố rồi bỏ vào ly nửa ly đá to xong đổ hỗn hợp đã xoay vào\nY chang 211 nhưng mix thêm 30ml siro bạc hà\nĐể lên trên 1 lớp machiato ( kem sữa + cf đánh lên)",
+                    "Dừa đập cho nứt để vào dĩa nhỏ\nĐập gần trên cùng đừng đập ở giữa quá",
+                    "Lấy nước dừa đổ vào ly thêm 1 muỗng cf đường + chút muối\nMúc thêm tẩy đá",
+                    "Ép trái cây loại nào thì thêm 20ml siro của loại đó\nNên lấy cây muỗng riêng nếm thữ hả đem ra cho khách\nDecor sao cho đẹp"
+                ],
+                correct: 0
+            },
+            {
+                question: "25,26,27,28,29,30,31. Nước ép v.v",
+                options: [
+                    "Lấy nước dừa bỏ vào ly\nThêm 2 muỗng cf đường + chút muối\nTắc cắt 1 trái nặn vào ly\n1 trái tắc cắt lát bỏ vào ly\nMúc đá gần đầy ly\nCắt 3 lát khóm để lên ly , thêm vài sợi dừa sên lên",
+                    "Ép trái cây loại nào thì thêm 20ml siro của loại đó\nNên lấy cây muỗng riêng nếm thữ hả đem ra cho khách\nDecor sao cho đẹp",
+                    "Đổ dừa vào ly thêm đường + tí muối\nĐổ vào ly đá\nQuậy hỗn hợp mát cha + sữa đặc + kem lên\nTrang trí 1 ít bột matcha lên trên",
+                    "Dừa đập cho nứt để vào dĩa nhỏ\nĐập gần trên cùng đừng đập ở giữa quá"
+                ],
+                correct: 1
+            },
+            {
+                question: "32. Dừa trái 25k",
+                options: [
+                    "Lấy nước dừa đổ vào ly thêm 1 muỗng cf đường + chút muối\nMúc thêm tẩy đá",
+                    "Đổ hỗn hợp nước dừa + 2 muỗng cf dừa + tí muối vào ly đá\nBỏ 7-8 trái sen lên mặt cùng chút nước sen",
+                    "Y chang 36 dừa sen nhưng thay sen bằng nhãn",
+                    "Dừa đập cho nứt để vào dĩa nhỏ\nĐập gần trên cùng đừng đập ở giữa quá"
+                ],
+                correct: 3
+            },
+            {
+                question: "33. Dừa đá 27k",
+                options: [
+                    "Lấy nước dừa đổ vào ly thêm 1 muỗng cf đường + chút muối\nMúc thêm tẩy đá",
+                    "Lấy nước dừa bỏ vào ly\nThêm 2 muỗng cf đường + chút muối\nTắc cắt 1 trái nặn vào ly\n1 trái tắc cắt lát bỏ vào ly\nMúc đá gần đầy ly\nCắt 3 lát khóm để lên ly , thêm vài sợi dừa sên lên",
+                    "Đổ dừa vào ly thêm đường + tí muối\nĐổ vào ly đá\nQuậy hỗn hợp mát cha + sữa đặc + kem lên\nTrang trí 1 ít bột matcha lên trên",
+                    "Dừa đập cho nứt để vào dĩa nhỏ\nĐập gần trên cùng đừng đập ở giữa quá"
+                ],
+                correct: 0
+            },
+            {
+                question: "34. Dừa tắc 19k",
+                options: [
+                    "Đổ hỗn hợp nước dừa + 2 muỗng cf dừa + tí muối vào ly đá\nBỏ 7-8 trái sen lên mặt cùng chút nước sen",
+                    "Lấy nước dừa bỏ vào ly\nThêm 2 muỗng cf đường + chút muối\nTắc cắt 1 trái nặn vào ly\n1 trái tắc cắt lát bỏ vào ly\nMúc đá gần đầy ly\nCắt 3 lát khóm để lên ly , thêm vài sợi dừa sên lên",
+                    "Y chang 36 dừa sen nhưng thay sen bằng nhãn",
+                    "Lấy nước dừa đổ vào ly thêm 1 muỗng cf đường + chút muối\nMúc thêm tẩy đá"
+                ],
+                correct: 1
+            },
+            {
+                question: "35. Dừa matcha 27k",
+                options: [
+                    "Đổ dừa vào ly thêm đường + tí muối\nĐổ vào ly đá\nQuậy hỗn hợp mát cha + sữa đặc + kem lên\nTrang trí 1 ít bột matcha lên trên",
+                    "Sinh tố gì thì để trái cây đó + sữa đăc+ đường làm cho ngọt",
+                    "Đổ hỗn hợp matcha + sữa đặc + đường + cốt dừa vào cối xoay nhiễn với đá",
+                    "Đổ hỗn hợp nước dừa + 2 muỗng cf dừa + tí muối vào ly đá\nBỏ 7-8 trái sen lên mặt cùng chút nước sen"
+                ],
+                correct: 0
+            },
+            {
+                question: "36. Dừa sen 29k",
+                options: [
+                    "Y chang 36 dừa sen nhưng thay sen bằng nhãn",
+                    "Đổ hỗn hợp nước dừa + 2 muỗng cf dừa + tí muối vào ly đá\nBỏ 7-8 trái sen lên mặt cùng chút nước sen",
+                    "Lấy nước dừa bỏ vào ly\nThêm 2 muỗng cf đường + chút muối\nTắc cắt 1 trái nặn vào ly\n1 trái tắc cắt lát bỏ vào ly\nMúc đá gần đầy ly\nCắt 3 lát khóm để lên ly , thêm vài sợi dừa sên lên",
+                    "Đổ dừa vào ly thêm đường + tí muối\nĐổ vào ly đá\nQuậy hỗn hợp mát cha + sữa đặc + kem lên\nTrang trí 1 ít bột matcha lên trên"
+                ],
+                correct: 1
+            },
+            {
+                question: "37. Dừa nhãn 29k",
+                options: [
+                    "Nửa 2/3 hũ sửa chua\n30ml sữa\n50ml sữa tươi + Đá viên ",
+                    "Y chang 36 dừa sen nhưng thay sen bằng nhãn",
+                    "Đổ hỗn hợp nước dừa + 2 muỗng cf dừa + tí muối vào ly đá\nBỏ 7-8 trái sen lên mặt cùng chút nước sen",
+                    "Sinh tố gì thì để trái cây đó + sữa đăc+ đường làm cho ngọt"
+                ],
+                correct: 1
+            },
+            {
+                question: "38-44. Sinh tố",
+                options: [
+                    "Sinh tố gì thì để trái cây đó + sữa đăc+ đường làm cho ngọt",
+                    "Đổ hỗn hợp matcha + sữa đặc + đường + cốt dừa vào cối xoay nhiễn với đá",
+                    "Nửa 2/3 hũ sửa chua\n30ml sữa\n50ml sữa tươi + Đá viên ",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu"
+                ],
+                correct: 0
+            },
+            {
+                question: "45. Sinh tố matcha sữa dừa 29k",
+                options: [
+                    "Y chang 47 nhưng thay trái cây chính vào và decor 1 ít trái cây dằm lên trên",
+                    "Sinh tố gì thì để trái cây đó + sữa đăc+ đường làm cho ngọt",
+                    "Đổ hỗn hợp matcha + sữa đặc + đường + cốt dừa vào cối xoay nhiễn với đá",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu"
+                ],
+                correct: 2
+            },
+            {
+                question: "46. Sữa chua đá 18k",
+                options: [
+                    "Nửa 2/3 hũ sửa chua\n30ml sữa\n50ml sữa tươi + Đá viên ",
+                    "Y chang 47 nhưng thay trái cây chính vào và decor 1 ít trái cây dằm lên trên",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu",
+                    "Đổ hỗn hợp matcha + sữa đặc + đường + cốt dừa vào cối xoay nhiễn với đá"
+                ],
+                correct: 0
+            },
+            {
+                question: "47. Sữa chua dâu tầm 15k",
+                options: [
+                    "Đổ nửa ly trà sữa trong chai pha sẵn vào ly\nThêm 30ml rich\nQuậy lên\nĐổ đá đầy ly\nĐể các loại trân châu lên mặt\nCó thể để thêm dừa sên , sương sáo thêm cho hấp dẫn",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu",
+                    "Nửa 2/3 hũ sửa chua\n30ml sữa\n50ml sữa tươi + Đá viên ",
+                    "Y chang 47 nhưng thay trái cây chính vào và decor 1 ít trái cây dằm lên trên"
+                ],
+                correct: 1
+            },
+            {
+                question: "48, 49, 50, 51, 52. Sữa chua",
+                options: [
+                    "Y chang 47 nhưng thay trái cây chính vào và decor 1 ít trái cây dằm lên trên",
+                    "Lấy 50ml cốt trà sữa pha sẵn vào ly\nThêm 100ml sữa tươi\n50ml rich lùn\n70ml hỗn hợp bột mátcha + kem sữa\nLắc lên với đá\nThêm đá vào\nĐể trân châu matcha và đường đen lên mặt\nThêm mấy sợi dừa sên màu xanh",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu",
+                    "Đổ nửa ly trà sữa trong chai pha sẵn vào ly\nThêm 30ml rich\nQuậy lên\nĐổ đá đầy ly\nĐể các loại trân châu lên mặt\nCó thể để thêm dừa sên , sương sáo thêm cho hấp dẫn"
+                ],
+                correct: 0
+            },
+            {
+                question: "53. Trà sữa truyền thống M25k L29k",
+                options: [
+                    "Y chang trà sữa truyền thống 53 nhưng thêm 50ml bột ca cao đánh lên với nước sôi đổ vào",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm hỗn hợp bột mát cha với kem sữa đánh lên",
+                    "Đổ nửa ly trà sữa trong chai pha sẵn vào ly\nThêm 30ml rich\nQuậy lên\nĐổ đá đầy ly\nĐể các loại trân châu lên mặt\nCó thể để thêm dừa sên , sương sáo thêm cho hấp dẫn",
+                    "Lấy 50ml cốt trà sữa pha sẵn vào ly\nThêm 100ml sữa tươi\n50ml rich lùn\n70ml hỗn hợp bột mátcha + kem sữa\nLắc lên với đá\nThêm đá vào\nĐể trân châu matcha và đường đen lên mặt\nThêm mấy sợi dừa sên màu xanh"
+                ],
+                correct: 2
+            },
+            {
+                question: "54. Trà sữa matcha M28k L35k",
+                options: [
+                    "Y chang trà sữa matcha 54 nhưng mix thêm 50ml siro dứa",
+                    "Lấy 50ml cốt trà sữa pha sẵn vào ly\nThêm 100ml sữa tươi\n50ml rich lùn\n70ml hỗn hợp bột mátcha + kem sữa\nLắc lên với đá\nThêm đá vào\nĐể trân châu matcha và đường đen lên mặt\nThêm mấy sợi dừa sên màu xanh",
+                    "Y chang trà sữa truyền thống 53 nhưng thêm 50ml bột ca cao đánh lên với nước sôi đổ vào",
+                    "Đổ nửa ly trà sữa trong chai pha sẵn vào ly\nThêm 30ml rich\nQuậy lên\nĐổ đá đầy ly\nĐể các loại trân châu lên mặt\nCó thể để thêm dừa sên , sương sáo thêm cho hấp dẫn"
+                ],
+                correct: 1
+            },
+            {
+                question: "55. Trà sữa cacao M28k L35k",
+                options: [
+                    "Y chang trà sữa matcha 54 nhưng mix thêm hỗn hợp bột mát cha với kem sữa đánh lên",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm 50ml siro dứa",
+                    "Kiểm tra có bị dâm đá k\nRửa sạch hũ bên ngoài\nĐể lên dĩa với muỗng",
+                    "Y chang trà sữa truyền thống 53 nhưng thêm 50ml bột ca cao đánh lên với nước sôi đổ vào"
+                ],
+                correct: 3
+            },
+            {
+                question: "56. Trà sữa khoai môn M28k L35k",
+                options: [
+                    "Y chang trà sữa matcha 54 nhưng mix thêm hỗn hợp bột mát cha với kem sữa đánh lên",
+                    "Lấy 50ml cốt trà sữa pha sẵn vào ly\nThêm 100ml sữa tươi\n50ml rich lùn\n70ml hỗn hợp bột mátcha + kem sữa\nLắc lên với đá\nThêm đá vào\nĐể trân châu matcha và đường đen lên mặt\nThêm mấy sợi dừa sên màu xanh",
+                    "Y chang trà sữa truyền thống 53 nhưng thêm 50ml bột ca cao đánh lên với nước sôi đổ vào",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm 50ml siro dứa"
+                ],
+                correct: 0
+            },
+            {
+                question: "57. Trà sữa lá dứa M28k L 35k",
+                options: [
+                    "Gọt trái cây có sẵn vừa ăn để vào thố\n( dưa hấu , xoài , táo , lê , sabo , bơ)\nThêm đá xoay vào\nQuậy hỗn hợp 50ml sữa đặc + 50ml sữa tươi + 30ml rich lùn tưới lên đá\nRưới siro dưa lưới lên mặt\nThêm mấy sợi dừa sên\nRắc mấy hạt đậu phộng và dừa sấy lên mặt\nCắt ống hút ngắn lại cấm dô thố và cây muỗng kèm ",
+                    "Kiểm tra có bị dâm đá k\nRửa sạch hũ bên ngoài\nĐể lên dĩa với muỗng",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm 50ml siro dứa",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm hỗn hợp bột mát cha với kem sữa đánh lên"
+                ],
+                correct: 2
+            },
+            {
+                question: "58-59. Sữa chua hủ truyền thống 9k",
+                options: [
+                    "Y chang 47 nhưng thay trái cây chính vào và decor 1 ít trái cây dằm lên trên",
+                    "Kiểm tra có bị dâm đá k\nRửa sạch hũ bên ngoài\nĐể lên dĩa với muỗng",
+                    "Nửa 2/3 hũ sửa chua\n30ml sữa\n50ml sữa tươi + Đá viên ",
+                    "y chang 46 nhưng dầm 3 trái dâu với đường , sữa rồi thêm sữa chua vào\nDecor mấy lát dâu"
+                ],
+                correct: 1
+            },
+            {
+                question: "60. Trái cây thố 28k",
+                options: [
+                    "Gọt trái cây có sẵn vừa ăn để vào thố\n( dưa hấu , xoài , táo , lê , sabo , bơ)\nThêm đá xoay vào\nQuậy hỗn hợp 50ml sữa đặc + 50ml sữa tươi + 30ml rich lùn tưới lên đá\nRưới siro dưa lưới lên mặt\nThêm mấy sợi dừa sên\nRắc mấy hạt đậu phộng và dừa sấy lên mặt\nCắt ống hút ngắn lại cấm dô thố và cây muỗng kèm ",
+                    "Y chang trà sữa matcha 54 nhưng mix thêm 50ml siro dứa",
+                    "Kiểm tra có bị dâm đá k\nRửa sạch hũ bên ngoài\nĐể lên dĩa với muỗng",
+                    "Sinh tố gì thì để trái cây đó + sữa đăc+ đường làm cho ngọt"
+                ],
+                correct: 0
+            }
+];
+
+const quizContainer = document.getElementById('quiz-container');
+const resultsContainer = document.getElementById('results');
+const resetButton = document.getElementById('reset');
+// KHÔNG CẦN NÚT SUBMIT NỮA
+// const submitButton = document.getElementById('submit'); 
+
+let score = 0;
+const totalQuestions = quizData.length;
+
+// === GIỮ NGUYÊN HÀM XÁO TRỘN MẢNG ===
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function buildQuiz() {
+    quizData.forEach((data, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        qDiv.innerHTML = `<h3>${data.question}</h3>`;
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+
+        // Giữ nguyên logic xáo trộn đáp án
+        const shuffled = data.options.map((v, i) => ({v, i})).sort(() => Math.random() - 0.5);
+        
+        // Tìm vị trí mới của đáp án đúng
+        const correctIndex = shuffled.findIndex(o => o.i === data.correct);
+
+        shuffled.forEach((opt, i) => {
+            const label = document.createElement('label');
+            const id = `q${index}_${i}`;
+            label.innerHTML = `<input type="radio" id="${id}" name="q${index}" value="${i}"><pre>${opt.v}</pre>`;
+            
+            // === THAY ĐỔI: THÊM LẠI SỰ KIỆN 'CLICK' ===
+            // Chúng ta truyền vào (e: sự kiện) và (correctIndex: vị trí đúng)
+            label.querySelector('input').addEventListener('click', e => handleSelect(e, correctIndex));
+            
+            optionsDiv.appendChild(label);
+        });
+
+        qDiv.appendChild(optionsDiv);
+        quizContainer.appendChild(qDiv);
+    });
+}
+
+// === HÀM MỚI: XỬ LÝ CHỌN LỰA TỨC THÌ ===
+function handleSelect(e, correctIndex) {
+    const input = e.target;
+    const qDiv = input.closest('.question');
+    
+    // Nếu đã trả lời rồi thì không làm gì cả
+    if (qDiv.dataset.answered) return;
+    qDiv.dataset.answered = 'true'; // Đánh dấu là đã trả lời
+
+    const allLabels = qDiv.querySelectorAll('label');
+    const selected = parseInt(input.value);
+    
+    // Vô hiệu hóa tất cả các lựa chọn của câu này
+    allLabels.forEach((l, i) => l.querySelector('input').disabled = true);
+
+    if (selected === correctIndex) {
+        score++; // Cộng dồn điểm
+        allLabels[selected].classList.add('correct'); // Tô xanh
+    } else {
+        allLabels[selected].classList.add('incorrect'); // Tô đỏ
+        allLabels[correctIndex].classList.add('correct'); // Chỉ ra đáp án đúng
+    }
+
+    // Cập nhật điểm số
+    resultsContainer.textContent = `Bạn đã trả lời đúng ${score}/${totalQuestions} câu.`;
+    resultsContainer.style.display = 'block';
+    
+    // KHÔNG TỰ ĐỘNG CUỘN
+}
+
+
+// === CÁC HÀNH ĐỘNG KHỞI TẠO ===
+
+// 1. Xáo trộn câu hỏi
+shuffleArray(quizData);
+
+// 2. Xây dựng giao diện (và gán sự kiện click)
+buildQuiz();
+
+// 3. Gán sự kiện cho nút reset
+resetButton.addEventListener('click', () => location.reload()); 
+// 4. Xóa sự kiện cho nút submit (vì nút không còn)
+// submitButton.addEventListener('click', submitQuiz);
+
+</script>
+
+</body>
+</html>
